@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فلوئیدکالک | FluidCalc</title>
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0d253f">
+    <link href="https://cdn.fontcdn.ir/Font/Persian/Vazir/Vazir.css" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Vazir',Tahoma,sans-serif; background:#f4f6fc; color:#1a1a2e; line-height:1.8; padding-bottom:30px; }
+        .header { background:linear-gradient(135deg,#0d253f,#162d50); color:#ffd966; text-align:center; padding:24px 16px 18px; border-bottom:3px solid #ffd966; }
+        .header h1 { font-size:28px; letter-spacing:1px; }
+        .header p { font-size:14px; opacity:0.85; margin-top:4px; }
+        .disclaimer-fixed { background:#fff3cd; border:1px solid #ffc107; color:#856404; padding:12px; margin:12px 16px; border-radius:10px; font-size:13px; text-align:center; }
+        .tabs { display:flex; justify-content:center; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.05); position:sticky; top:0; z-index:10; }
+        .tabs button { flex:1; padding:14px 5px; border:none; background:#fff; color:#333; font-family:inherit; font-size:14px; font-weight:bold; cursor:pointer; transition:0.3s; border-bottom:3px solid transparent; }
+        .tabs button.active { color:#0d253f; border-bottom-color:#ffd966; background:#fef9e7; }
+        .container { max-width:800px; margin:0 auto; padding:20px 16px; }
+        .card { background:#fff; border-radius:12px; padding:20px; margin-bottom:14px; box-shadow:0 3px 10px rgba(0,0,0,0.05); }
+        label { font-weight:bold; display:block; margin-top:14px; }
+        input, select, textarea { width:100%; padding:10px; margin-top:6px; border:1px solid #ccc; border-radius:8px; font-family:inherit; font-size:14px; }
+        textarea { resize:vertical; }
+        .checkbox-group { display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; }
+        .checkbox-group label { display:flex; align-items:center; gap:6px; font-weight:normal; }
+        .btn { background:#0d253f; color:#ffd966; border:none; padding:12px 25px; border-radius:25px; font-family:inherit; font-weight:bold; font-size:16px; cursor:pointer; width:100%; margin-top:20px; transition:background 0.3s; }
+        .btn:hover { background:#1a3a5c; }
+        .result-box { background:#fff; border-radius:12px; padding:20px; margin-top:20px; box-shadow:0 3px 10px rgba(0,0,0,0.05); }
+        .alert { padding:10px; border-radius:8px; margin:12px 0; font-size:14px; }
+        .alert-yellow { background:#fff3cd; color:#856404; border-right:5px solid #ffc107; }
+        .alert-red { background:#f8d7da; color:#721c24; border-right:5px solid #dc3545; }
+        .alert-green { background:#d4edda; color:#155724; border-right:5px solid #28a745; }
+        .alert-info { background:#d1ecf1; color:#0c5460; border-right:5px solid #17a2b8; }
+        .footer { text-align:center; margin-top:30px; font-size:13px; color:#666; }
+        .footer a { color:#0d253f; font-weight:bold; }
+        .hidden { display:none; }
+        .error { color:red; font-size:13px; margin-top:4px; }
+        .fluid-warning { background:#e2e3f1; color:#0d253f; padding:8px; border-radius:6px; margin-top:8px; font-size:13px; border-right:4px solid #0d253f; }
+        .small-note { font-size:12px; color:#666; margin-top:4px; }
+        .grid-2col { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+        .grid-3col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+        .flashcard { background:#fef9e7; border:1px solid #ffd966; border-radius:8px; padding:12px; margin-top:12px; }
+        .flashcard summary { font-weight:bold; cursor:pointer; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>💧 فلوئیدکالک</h1>
+        <p>ماشین حساب کمک‌آموزشی مایع‌درمانی</p>
+    </div>
+    <div class="disclaimer-fixed">
+        ⚕️ این ابزار فقط برای کمک به یادگیری و تصمیم‌گیری بالینی است و هرگز جایگزین قضاوت پزشک یا متخصص بیهوشی نمی‌شود.
+    </div>
+
+    <div class="tabs">
+        <button id="tabElective" class="active">📋 الکتیو</button>
+        <button id="tabEmergency">🚨 اورژانس</button>
+        <button id="tabBurn">🔥 سوختگی</button>
+    </div>
+
+    <div class="container">
+        <!-- ===================== فرم الکتیو ===================== -->
+        <div id="electiveForm" class="card">
+            <h3>جراحی الکتیو (برنامه‌ریزی‌شده)</h3>
+            <div class="grid-2col">
+                <div><label>وزن بیمار (kg)</label><input type="number" id="weightEl" placeholder="مثال: 70" min="1" max="250"></div>
+                <div><label>جنسیت</label><select id="genderEl"><option value="male">مرد</option><option value="female">زن</option></select></div>
+            </div>
+            <div class="grid-2col">
+                <div><label>هماتوکریت (Hct) %</label><input type="number" id="hctEl" placeholder="مثال: 40" min="10" max="60"></div>
+                <div><label>هموگلوبین (Hb) g/dL</label><input type="number" id="hbEl" placeholder="مثال: 13.5" min="3" max="20" step="0.1"></div>
+            </div>
+            <label>ساعت ناشتایی (NPO)</label>
+            <input type="number" id="npoEl" placeholder="مثال: 8" min="0" max="24">
+            <label>نوع جراحی</label>
+            <select id="surgeryEl">
+                <option value="minor">سطحی (minor) – مثال: هرنی اینگوینال، پروتز پستان</option>
+                <option value="moderate">متوسط (moderate) – مثال: کوله‌سیستکتومی، هیسترکتومی</option>
+                <option value="major">شدید (major) – مثال: رزکسیون کولون، ویپل</option>
+            </select>
+
+            <label>بیماری‌های زمینه‌ای (در صورت وجود)</label>
+            <div class="checkbox-group">
+                <label><input type="checkbox" id="heartFailureEl"> نارسایی قلبی (HFrEF/HFpEF)</label>
+                <label><input type="checkbox" id="renalFailureEl"> نارسایی کلیه (CKD, Cr>1.5)</label>
+                <label><input type="checkbox" id="liverFailureEl"> نارسایی کبدی / سیروز</label>
+                <label><input type="checkbox" id="diabetesEl"> دیابت (نوع ۱ یا ۲)</label>
+                <label><input type="checkbox" id="tbiEl"> آسیب مغزی / نوروسرجری (TBI)</label>
+                <label><input type="checkbox" id="preeclampsiaEl"> بارداری / پره‌اکلامپسی</label>
+                <label><input type="checkbox" id="pedsEl"> کودک (سن < ۱۲ سال یا وزن < ۱۵ kg)</label>
+            </div>
+
+            <hr style="margin:20px 0;">
+            <h4>🩸 تخمین خونریزی (در صورت نیاز)</h4>
+            <div class="grid-3col">
+                <div><label>گاز ۴×۴ (تعداد)</label><input type="number" id="gauze4x4" placeholder="۰" min="0" value="0"></div>
+                <div><label>گاز لانگ / لاپ اسفنج (تعداد)</label><input type="number" id="lapSponge" placeholder="۰" min="0" value="0"></div>
+                <div><label>حجم ساکشن (ml)</label><input type="number" id="suctionVol" placeholder="۰" min="0" value="0"></div>
+            </div>
+            <label>حجم سرم شست‌وشو در ساکشن (ml)</label>
+            <input type="number" id="irrigationVol" placeholder="اگر استفاده شده، وارد کنید" min="0" value="0">
+            <small class="small-note">🔹 میانگین: هر گاز ۴×۴ خیس ≈ ۱۰-۱۵ ml، هر لاپ اسفنج ≈ ۱۰۰-۱۵۰ ml خون. حجم شست‌وشو از ساکشن کم می‌شود.</small>
+
+            <hr style="margin:20px 0;">
+            <h4>💊 داروهای مصرفی (تداخل با سرم)</h4>
+            <div class="checkbox-group">
+                <label><input type="checkbox" class="drug-check" id="drugPropofol"> پروپوفول</label>
+                <label><input type="checkbox" class="drug-check" id="drugMidazolam"> میدازولام</label>
+                <label><input type="checkbox" class="drug-check" id="drugFentanyl"> فنتانیل</label>
+                <label><input type="checkbox" class="drug-check" id="drugCeftriaxone"> سفتریاکسون</label>
+                <label><input type="checkbox" class="drug-check" id="drugHeparin"> هپارین</label>
+                <label><input type="checkbox" class="drug-check" id="drugInsulin"> انسولین</label>
+                <label><input type="checkbox" class="drug-check" id="drugMannitol"> مانیتول</label>
+                <label><input type="checkbox" class="drug-check" id="drugCalcium"> کلسیم گلوکونات</label>
+                <label><input type="checkbox" class="drug-check" id="drugBicarbonate"> سدیم بیکربنات</label>
+            </div>
+
+            <button class="btn" onclick="calculateElective()">محاسبه</button>
+
+            <!-- فلش‌کارت گایدلاین‌های جدید -->
+            <details class="flashcard" style="margin-top:20px;">
+                <summary>📚 گایدلاین‌های جدید مایع‌درمانی (ERAS 2023, ASA 2023, GDFT)</summary>
+                <p><strong>۱. جایگزینی فضای سوم:</strong> دیگر به‌صورت روتین انجام نمی‌شود. مایع‌درمانی بر اساس پارامترهای دینامیک (SVV, PPV, لاکتات) هدایت می‌شود (GDFT).</p>
+                <p><strong>۲. کسری ناشتایی:</strong> جبران کامل لازم نیست. بولوس ۲-۵ ml/kg کافی است. نوشیدن مایعات شفاف تا ۲ ساعت قبل عمل مجاز است.</p>
+                <p><strong>۳. انتخاب سرم:</strong> رینگر لاکتات (یا پلاسمالایت) خط اول است. نرمال‌سالیـن به دلیل خطر اسیدوز هیپرکلرمیک و AKI در حجم بالا توصیه نمی‌شود (مگر در TBI).</p>
+                <p><strong>۴. ترانسفوزیون:</strong> آستانه Hct هدف ۲۴-۲۱٪ در بیمار سالم و ۲۷-۲۴٪ در بیمار قلبی. نسبت جایگزینی خون: کریستالوئید ۳:۱، کلوئید ۱:۱.</p>
+            </details>
+        </div>
+
+        <!-- ===================== فرم اورژانس ===================== -->
+        <div id="emergencyForm" class="card hidden">
+            <h3>جراحی اورژانس / شوک</h3>
+            <div class="grid-2col">
+                <div><label>وزن بیمار (kg)</label><input type="number" id="weightEm" placeholder="مثال: 70" min="1" max="250"></div>
+                <div><label>جنسیت</label><select id="genderEm"><option value="male">مرد</option><option value="female">زن</option></select></div>
+            </div>
+            <div class="grid-2col">
+                <div><label>هماتوکریت (Hct) %</label><input type="number" id="hctEm" placeholder="مثال: 40" min="10" max="60"></div>
+                <div><label>هموگلوبین (Hb) g/dL</label><input type="number" id="hbEm" placeholder="مثال: 13.5" min="3" max="20" step="0.1"></div>
+            </div>
+            <label>نوع وضعیت</label>
+            <select id="shockType">
+                <option value="trauma">ترومای هموراژیک</option>
+                <option value="sepsis">سپسیس / شوک سپتیک</option>
+                <option value="obstetric">خونریزی پس از زایمان (PPH)</option>
+            </select>
+
+            <label>بیماری‌های زمینه‌ای</label>
+            <div class="checkbox-group">
+                <label><input type="checkbox" id="heartFailureEm"> نارسایی قلبی</label>
+                <label><input type="checkbox" id="renalFailureEm"> نارسایی کلیه</label>
+                <label><input type="checkbox" id="liverFailureEm"> نارسایی کبدی</label>
+                <label><input type="checkbox" id="diabetesEm"> دیابت</label>
+                <label><input type="checkbox" id="tbiEm"> نورو/TBI</label>
+                <label><input type="checkbox" id="preeclampsiaEm"> پره‌اکلامپسی</label>
+                <label><input type="checkbox" id="pedsEm"> کودک (< ۱۵ kg)</label>
+            </div>
+
+            <button class="btn" onclick="calculateEmergency()">محاسبه</button>
+        </div>
+
+        <!-- ===================== فرم سوختگی ===================== -->
+        <div id="burnForm" class="card hidden">
+            <h3>مایع‌درمانی سوختگی (فرمول پارکلند)</h3>
+            <label>وزن بیمار (kg)</label>
+            <input type="number" id="weightBurn" placeholder="مثال: 70" min="1" max="250">
+            <label>درصد سوختگی (TBSA%)</label>
+            <input type="number" id="tbsaInput" placeholder="مستقیماً وارد کنید" min="0" max="100" step="0.1">
+            <details style="margin-top:8px;">
+                <summary style="cursor:pointer; font-weight:bold;">🧮 محاسبه تقریبی درصد سوختگی (Rule of Nines)</summary>
+                <div class="grid-2col" style="margin-top:8px;">
+                    <div><label>سر و گردن (۹٪)</label><input type="number" id="burnHead" placeholder="% سوختگی" min="0" max="100"></div>
+                    <div><label>تنه قدامی (۱۸٪)</label><input type="number" id="burnAntTrunk" placeholder="% سوختگی" min="0" max="100"></div>
+                    <div><label>تنه خلفی (۱۸٪)</label><input type="number" id="burnPostTrunk" placeholder="% سوختگی" min="0" max="100"></div>
+                    <div><label>بازوی راست (۹٪)</label><input type="number" id="burnRArm" placeholder="% سوختگی" min="0" max="100"></div>
+                    <div><label>بازوی چپ (۹٪)</label><input type="number" id="burnLArm" placeholder="% سوختگی" min="0" max="100"></div>
+                    <div><label>پای راست (۱۸٪)</label><input type="number" id="burnRLeg" placeholder="% سوختگی" min="0" max="100"></div>
+                    <div><label>پای چپ (۱۸٪)</label><input type="number" id="burnLLeg" placeholder="% سوختگی" min="0" max="100"></div>
+                    <div><label>پرینه (۱٪)</label><input type="number" id="burnPerineum" placeholder="% سوختگی" min="0" max="100"></div>
+                </div>
+                <button type="button" class="btn" style="margin-top:10px; width:auto; padding:8px 20px;" onclick="sumTBSA()">جمع درصد و پر کردن خودکار</button>
+            </details>
+            <button class="btn" onclick="calculateBurn()">محاسبه مایع سوختگی</button>
+        </div>
+
+        <!-- جعبه نتیجه -->
+        <div id="resultBox" class="result-box hidden"></div>
+    </div>
+
+    <div class="footer">
+        ساخته‌شده با ❤️ برای همکاران بیهوشی – <a href="https://t.me/HoshMed" target="_blank">هوش مد</a>
+    </div>
+
+    <script>
+        // ========== Utility Functions ==========
+        function calcMaintenance(weight) {
+            if (weight <= 10) return weight * 4;
+            if (weight <= 20) return 40 + (weight - 10) * 2;
+            return 60 + (weight - 20) * 1;
+        }
+
+        function calcEBV(weight, gender, isPediatric) {
+            if (isPediatric) return weight * 80;
+            return gender === 'male' ? weight * 75 : weight * 65;
+        }
+
+        function calcMABL(ebv, hctInitial, targetHct) {
+            return Math.round(ebv * (hctInitial - targetHct) / ((hctInitial + targetHct) / 2));
+        }
+
+        function getHctFromHb(hb) {
+            return Math.round(hb * 3);
+        }
+
+        function resolveHct(hctInput, hbInput) {
+            const hct = parseFloat(hctInput);
+            const hb = parseFloat(hbInput);
+            if (hct && hct >= 10 && hct <= 60) return hct;
+            if (hb && hb >= 3 && hb <= 20) return getHctFromHb(hb);
+            return null;
+        }
+
+        function getFluidRecommendation(hasTBI, hasRenalFailure, hasLiverFailure, hasHeartFailure, hyperkalemia = false) {
+            if (hasTBI) return { fluid: 'نرمال‌سالیـن ۰.۹٪', reason: 'اسمولاریته بالاتر جهت جلوگیری از ادم مغزی (گایدلاین BTF). رینگر لاکتات منع مصرف دارد.' };
+            if (hyperkalemia || (hasRenalFailure && document.getElementById('kLevel')?.value > 5.5)) return { fluid: 'نرمال‌سالیـن ۰.۹٪', reason: 'فاقد پتاسیم؛ در هیپرکالمی یا نارسایی کلیوی با K>5.5 ارجح است.' };
+            if (hasLiverFailure) return { fluid: 'پلاسمالایت (یا رینگر لاکتات)', reason: 'کاهش بار لاکتات، همراه با دکستروز ۵٪ (پیشگیری از هیپوگلیسمی).' };
+            if (hasHeartFailure) return { fluid: 'رینگر لاکتات (متعادل)', reason: 'حجم محدود، پایش دقیق؛ از نرمال‌سالیـن با حجم بالا به دلیل بار سدیم و کلر اجتناب شود.' };
+            if (hasRenalFailure) return { fluid: 'رینگر لاکتات (ترجیحاً) یا پلاسمالایت', reason: 'کاهش خطر AKI ناشی از کلر بالا (مطالعات SMART/SALT-ED).' };
+            return { fluid: 'رینگر لاکتات', reason: 'سرم متعادل، خط اول در اکثر جراحی‌ها (ASA 2023). کاهش اسیدوز هیپرکلرمیک.' };
+        }
+
+        function getFluidInteractions(fluid, selectedDrugs) {
+            let interactions = '';
+            // Base warnings for fluids
+            if (fluid.includes('رینگر لاکتات')) {
+                interactions += '⚠️ حاوی کلسیم: از تزریق هم‌زمان با خون/فرآورده‌ها (کلاته شدن سیترات) و سفتریاکسون (در نوزادان) خودداری شود. ';
+                if (selectedDrugs.includes('سفتریاکسون')) interactions += '🚫 هشدار: سفتریاکسون با کلسیم رسوب می‌دهد. خط را با NS فلاش کنید. ';
+                if (selectedDrugs.includes('سدیم بیکربنات')) interactions += '🚫 خطر رسوب کربنات کلسیم در صورت ترکیب با بیکربنات. از تزریق هم‌زمان در یک خط خودداری کنید. ';
+                if (selectedDrugs.includes('کلسیم گلوکونات')) interactions += '⚠️ خود سرم حاوی کلسیم است، لزومی به افزودن کلسیم اضافی نیست مگر با تجویز پزشک. ';
+            }
+            if (fluid.includes('نرمال‌سالیـن')) {
+                interactions += '⚠️ در حجم بالا (>۲-۳ لیتر) خطر اسیدوز هیپرکلرمیک و آسیب کلیوی دارد. ';
+                if (selectedDrugs.includes('مانیتول')) interactions += 'مانیتول با نرمال‌سالیـن سازگار است. ';
+            }
+            if (fluid.includes('پلاسمالایت')) {
+                interactions += '✅ ایمن‌ترین گزینه از نظر الکترولیت‌ها و pH. ';
+            }
+            // Drug-specific interactions
+            if (selectedDrugs.includes('هپارین') && fluid.includes('رینگر لاکتات')) {
+                interactions += 'هپارین با RL سازگار است، اما از مخلوط با کلسیم در یک خط پرهیز شود. ';
+            }
+            if (selectedDrugs.includes('انسولین')) {
+                interactions += 'انسولین بهتر است در نرمال‌سالیـن یا دکستروز ۵٪ رقیق شود. ';
+            }
+            return interactions || '✅ تداخل دارویی عمده‌ای برای این سرم در شرایط فعلی گزارش نشده است.';
+        }
+
+        function estimateBloodLoss(gauze4, lapSponge, suction, irrigation) {
+            const gauzeBlood = gauze4 * 12; // avg 12 ml per 4x4
+            const lapBlood = lapSponge * 125; // avg 125 ml per lap sponge
+            const suctionBlood = Math.max(0, suction - irrigation); // subtract irrigation fluid
+            return gauzeBlood + lapBlood + suctionBlood;
+        }
+
+        function getSurgeryThirdSpaceNote(surgeryType) {
+            if (surgeryType === 'minor') return 'تلفات فضای سوم ناچیز (۰-۱ ml/kg/h). طبق گایدلاین ERAS/ASA 2023، جایگزینی روتین فضای سوم دیگر توصیه نمی‌شود و رویکرد GDFT (مایع‌درمانی هدف‌گرا) جایگزین شده است.';
+            if (surgeryType === 'moderate') return 'تلفات فضای سوم تخمینی ۲-۴ ml/kg/h. در روش کلاسیک این مقدار جایگزین می‌شد، اما امروزه بر اساس پارامترهای دینامیک (SVV, PPV, لاکتات) تصمیم‌گیری می‌شود.';
+            return 'تلفات فضای سوم قابل توجه (۴-۸ ml/kg/h). گایدلاین جدید (ERAS) جایگزینی روتین را توصیه نمی‌کند؛ فقط در صورت وجود شواهد هیپوولمی، بولوس ۲۵۰-۵۰۰ ml داده شود.';
+        }
+
+        function getSelectedDrugs() {
+            const drugMap = {
+                'drugPropofol': 'پروپوفول',
+                'drugMidazolam': 'میدازولام',
+                'drugFentanyl': 'فنتانیل',
+                'drugCeftriaxone': 'سفتریاکسون',
+                'drugHeparin': 'هپارین',
+                'drugInsulin': 'انسولین',
+                'drugMannitol': 'مانیتول',
+                'drugCalcium': 'کلسیم گلوکونات',
+                'drugBicarbonate': 'سدیم بیکربنات'
+            };
+            const selected = [];
+            for (const [id, name] of Object.entries(drugMap)) {
+                const el = document.getElementById(id);
+                if (el && el.checked) selected.push(name);
+            }
+            return selected;
+        }
+
+        function generateResultHTML(params) {
+            let html = `<h3>${params.title}</h3>`;
+            html += `<p>🔹 <strong>مایع نگهدارنده ساعتی:</strong> ${params.maint} ml/hr (قانون ۴-۲-۱)</p>`;
+            if (params.deficit !== undefined) html += `<p>🔹 <strong>کسری ناشتایی:</strong> ${params.deficit} ml – بولوس پیشنهادی: ${params.modernBolus} ml (۲-۵ ml/kg) طبق رویکرد جدید.</p>`;
+            html += `<p>🔹 <strong>حجم خون تخمینی (EBV):</strong> ${params.ebv} ml</p>`;
+            if (params.mabl) {
+                html += `<p>🔹 <strong>حداکثر خونریزی مجاز (MABL):</strong> ${params.mabl} ml (هدف Hct ${params.targetHct}%)</p>`;
+                if (params.mabl70 > 0) html += `<div class="alert alert-yellow">⚠️ در ${params.mabl70} ml (۷۰٪ MABL) آماده‌سازی برای ترانسفوزیون را آغاز کنید.</div>`;
+                html += `<div class="alert alert-red">❌ در صورت عبور از MABL، ترانسفوزیون گلبول قرمز ضروری است. با پزشک هماهنگ کنید.</div>`;
+            }
+            if (params.bloodLossEstimate !== null && params.bloodLossEstimate !== undefined) {
+                html += `<p>🩸 <strong>تخمین خونریزی:</strong> ${params.bloodLossEstimate} ml (پس از کسر شست‌وشو) – نسبت جایگزینی کریستالوئید ۳:۱ ≈ ${params.bloodLossEstimate * 3} ml</p>`;
+            }
+            html += `<p>🔹 <strong>سرم پیشنهادی:</strong> ${params.fluid.fluid} – ${params.fluid.reason}</p>`;
+            if (params.interactions) html += `<div class="fluid-warning">📌 <strong>تداخلات دارو-سرم:</strong> ${params.interactions}</div>`;
+            if (params.thirdSpaceNote) html += `<div class="alert alert-info">📊 <strong>فضای سوم و تبخیر:</strong> ${params.thirdSpaceNote}</div>`;
+            if (params.diseaseNotes && params.diseaseNotes.length > 0) {
+                html += `<div class="alert alert-yellow"><strong>📋 توصیه‌های مرتبط با بیماری زمینه‌ای:</strong><br>${params.diseaseNotes.join('<br>')}</div>`;
+            }
+            params.extraLines.forEach(line => html += `<p>${line}</p>`);
+            html += `<div class="alert alert-green">✅ این اعداد را با دانش بالینی خود تطبیق دهید. در صورت شک، با پزشک مشورت کنید.</div>`;
+            html += `<p class="disclaimer-fixed" style="margin-top:15px;">⚠️ این خروجی صرفاً کمک‌آموزشی است و نباید مبنای تنها برای تصمیم‌گیری بالینی قرار گیرد. هیچ اطلاعاتی ذخیره یا ارسال نمی‌شود.</p>`;
+            return html;
+        }
+
+        function getCommonParams(suffix) {
+            const weight = parseFloat(document.getElementById('weight' + suffix).value);
+            const hct = parseFloat(document.getElementById('hct' + suffix).value);
+            const hb = parseFloat(document.getElementById('hb' + suffix).value);
+            const gender = document.getElementById('gender' + suffix).value;
+            const isHeartFailure = document.getElementById('heartFailure' + suffix)?.checked || false;
+            const isRenalFailure = document.getElementById('renalFailure' + suffix)?.checked || false;
+            const isLiverFailure = document.getElementById('liverFailure' + suffix)?.checked || false;
+            const isTBI = document.getElementById('tbi' + suffix)?.checked || false;
+            const isPeds = document.getElementById('peds' + suffix)?.checked || false;
+            const isDiabetes = document.getElementById('diabetes' + suffix)?.checked || false;
+            const isPreeclampsia = document.getElementById('preeclampsia' + suffix)?.checked || false;
+            const finalHct = resolveHct(hct, hb);
+            // Drugs only for elective
+            const selectedDrugs = suffix === 'El' ? getSelectedDrugs() : [];
+            return { weight, finalHct, gender, isHeartFailure, isRenalFailure, isLiverFailure, isTBI, isPeds, isDiabetes, isPreeclampsia, selectedDrugs };
+        }
+
+        function buildDiseaseNotes(p) {
+            const notes = [];
+            if (p.isHeartFailure) notes.push('❤️ نارسایی قلبی: محدودیت حجم (نگهدارنده ۱-۲ ml/kg/h). بولوس‌های کوچک (۱۲۵-۲۵۰ ml) و پایش دقیق. وازوپرسور زودهنگام.');
+            if (p.isRenalFailure) notes.push('🩸 نارسایی کلیه: سرم متعادل (RL) برای کاهش AKI. نرمال‌سالیـن با حجم بالا ممنوع. هیپرکالمی >۵.۵: از RL پرهیز شود.');
+            if (p.isLiverFailure) notes.push('🍺 نارسایی کبدی: پلاسمالایت یا RL + دکستروز ۵٪. پایش لاکتات و قند خون.');
+            if (p.isTBI) notes.push('🧠 TBI: فقط نرمال‌سالیـن. RL و دکستروز ممنوع. هدف MAP ≥ ۸۰ mmHg.');
+            if (p.isDiabetes) notes.push('🩸 دیابت: پایش قند و افزودن دکستروز ۵٪ با سرعت ۲-۵ ml/kg/h.');
+            if (p.isPreeclampsia) notes.push('🤰 پره‌اکلامپسی: محدودیت شدید مایع (نگهدارنده ≤ ۸۰ ml/hr). پایش دقیق ادم ریه.');
+            if (p.isPeds) notes.push('🧒 کودک: EBV=80 ml/kg. بولوس‌ها ۱۰-۲۰ ml/kg. نگهدارنده طبق ۴-۲-۱ با دکستروز در نوزادان.');
+            return notes;
+        }
+
+        // ========== Elective Calculation ==========
+        function calculateElective() {
+            const p = getCommonParams('El');
+            const npo = parseFloat(document.getElementById('npoEl').value) || 0;
+            const surgeryType = document.getElementById('surgeryEl').value;
+            if (!p.finalHct) return alert('لطفاً Hct یا Hb معتبر وارد کنید.');
+            if (p.weight < 1 || p.weight > 250) return alert('وزن غیرمجاز');
+            const maint = calcMaintenance(p.weight);
+            const deficit = maint * npo;
+            const modernBolus = Math.round(p.weight * 3);
+            const ebv = calcEBV(p.weight, p.gender, p.isPeds);
+            const targetHct = p.isHeartFailure ? 27 : 24;
+            const mabl = calcMABL(ebv, p.finalHct, targetHct);
+            const mabl70 = Math.round(mabl * 0.7);
+            const hyperkalemia = false;
+            const fluid = getFluidRecommendation(p.isTBI, p.isRenalFailure, p.isLiverFailure, p.isHeartFailure, hyperkalemia);
+            const interactions = getFluidInteractions(fluid.fluid, p.selectedDrugs);
+            const thirdSpaceNote = getSurgeryThirdSpaceNote(surgeryType);
+            const gauze4 = parseInt(document.getElementById('gauze4x4').value) || 0;
+            const lap = parseInt(document.getElementById('lapSponge').value) || 0;
+            const suction = parseInt(document.getElementById('suctionVol').value) || 0;
+            const irrigation = parseInt(document.getElementById('irrigationVol').value) || 0;
+            const estBloodLoss = estimateBloodLoss(gauze4, lap, suction, irrigation);
+            const diseaseNotes = buildDiseaseNotes(p);
+            let extra = [];
+            extra.push(`📋 <strong>نوع جراحی:</strong> ${surgeryType === 'minor' ? 'سطحی' : surgeryType === 'moderate' ? 'متوسط' : 'شدید'}`);
+            if (p.isPeds) extra.push('🧒 کودک: محاسبات بر اساس EBV=80 ml/kg.');
+            if (p.isDiabetes) extra.push('🩸 دیابت: پایش قند و دکستروز ۵٪.');
+            if (p.isPreeclampsia) extra.push('🤰 پره‌اکلامپسی: محدودیت مایع.');
+            const resultHTML = generateResultHTML({
+                title: 'نتایج الکتیو',
+                maint, deficit, modernBolus, ebv, mabl, mabl70, targetHct,
+                fluid, interactions, thirdSpaceNote,
+                bloodLossEstimate: estBloodLoss > 0 ? estBloodLoss : null,
+                diseaseNotes,
+                extraLines: extra
+            });
+            document.getElementById('resultBox').innerHTML = resultHTML;
+            document.getElementById('resultBox').classList.remove('hidden');
+        }
+
+        // ========== Emergency Calculation ==========
+        function calculateEmergency() {
+            const p = getCommonParams('Em');
+            const shock = document.getElementById('shockType').value;
+            if (!p.finalHct) return alert('Hct/Hb معتبر وارد کنید.');
+            if (p.weight < 1 || p.weight > 250) return alert('وزن غیرمجاز');
+            const maint = calcMaintenance(p.weight);
+            const ebv = calcEBV(p.weight, p.gender, p.isPeds);
+            const targetHct = p.isHeartFailure ? 27 : 24;
+            const mabl = calcMABL(ebv, p.finalHct, targetHct);
+            const mabl70 = Math.round(mabl * 0.7);
+            const fluid = getFluidRecommendation(p.isTBI, p.isRenalFailure, p.isLiverFailure, p.isHeartFailure);
+            const interactions = getFluidInteractions(fluid.fluid, []); // no drug checkboxes in emergency
+            const diseaseNotes = buildDiseaseNotes(p);
+            let bolusAdvice = '', strategy = '';
+            if (shock === 'trauma') {
+                bolusAdvice = 'بولوس اولیه ۵۰۰-۱۰۰۰ ml رینگر لاکتات (۱۰-۲۰ ml/kg) گرم‌شده. در صورت عدم پاسخ، MTP فعال شود.';
+                strategy = p.isTBI ? 'هدف فشار ≥ ۱۱۰ mmHg یا MAP ≥ ۸۰ mmHg.' : 'هیپوتنشن مجاز: هدف SBP ۹۰-۸۰ mmHg.';
+            } else if (shock === 'sepsis') {
+                bolusAdvice = 'بولوس ۳۰ ml/kg کریستالوئید متعادل (رینگر لاکتات) طبق گایدلاین SSC 2021.';
+                strategy = 'شروع زودهنگام نوراپی‌نفرین برای MAP ≥ ۶۵ mmHg.';
+            } else if (shock === 'obstetric') {
+                bolusAdvice = 'بولوس ۱۰-۲۰ ml/kg رینگر لاکتات، سپس MTP با نسبت ۱:۱:۱.';
+                strategy = 'تجویز TXA: ۱ گرم وریدی طی ۱۰ دقیقه (در عرض ۳ ساعت).';
+            }
+            let extra = [
+                `🚑 <strong>احیای اولیه:</strong> ${bolusAdvice}`,
+                `📋 <strong>استراتژی:</strong> ${strategy}`
+            ];
+            if (p.isDiabetes) extra.push('🩸 دیابت: پایش قند و دکستروز ۵٪.');
+            if (p.isPreeclampsia) extra.push('🤰 پره‌اکلامپسی: محدودیت شدید مایع (حداکثر ۸۰ ml/hr).');
+            const resultHTML = generateResultHTML({
+                title: 'نتایج اورژانس',
+                maint, ebv, mabl, mabl70, targetHct,
+                fluid, interactions,
+                thirdSpaceNote: 'در وضعیت اورژانس، تلفات فضای سوم وابسته به علت است و باید بر اساس پاسخ همودینامیک هدایت شود.',
+                diseaseNotes,
+                extraLines: extra
+            });
+            document.getElementById('resultBox').innerHTML = resultHTML;
+            document.getElementById('resultBox').classList.remove('hidden');
+        }
+
+        // ========== Burn Calculation ==========
+        function sumTBSA() {
+            const parts = ['burnHead', 'burnAntTrunk', 'burnPostTrunk', 'burnRArm', 'burnLArm', 'burnRLeg', 'burnLLeg', 'burnPerineum'];
+            let total = 0;
+            parts.forEach(id => {
+                const val = parseFloat(document.getElementById(id).value) || 0;
+                total += val;
+            });
+            document.getElementById('tbsaInput').value = Math.min(total, 100).toFixed(1);
+        }
+
+        function calculateBurn() {
+            const weight = parseFloat(document.getElementById('weightBurn').value);
+            let tbsa = parseFloat(document.getElementById('tbsaInput').value);
+            if (!weight || weight < 1 || weight > 250) return alert('وزن معتبر وارد کنید.');
+            if (!tbsa || tbsa < 0 || tbsa > 100) return alert('درصد سوختگی معتبر (۰-۱۰۰) وارد کنید.');
+            const totalVolume = 4 * weight * tbsa;
+            const first8h = totalVolume / 2;
+            const next16h = totalVolume / 2;
+            let html = `<h3>نتایج سوختگی (پارکلند)</h3>`;
+            html += `<p>🔥 <strong>درصد سوختگی:</strong> ${tbsa}% | <strong>وزن:</strong> ${weight} kg</p>`;
+            html += `<p>💧 <strong>حجم کل ۲۴ ساعته:</strong> ${totalVolume.toFixed(0)} ml (${(totalVolume/1000).toFixed(1)} L)</p>`;
+            html += `<p>⏱️ <strong>۸ ساعت اول:</strong> ${first8h.toFixed(0)} ml (معادل ${(first8h/8).toFixed(0)} ml/hr)</p>`;
+            html += `<p>⏱️ <strong>۱۶ ساعت بعدی:</strong> ${next16h.toFixed(0)} ml (معادل ${(next16h/16).toFixed(0)} ml/hr)</p>`;
+            html += `<p>🔹 <strong>سرم انتخابی:</strong> رینگر لاکتات (طبق گایدلاین ABA 2023)</p>`;
+            html += `<div class="alert alert-info">📌 نیمی از حجم در ۸ ساعت اول از زمان سوختگی (نه از زمان ورود) تجویز شود. در کودکان زیر ۲۰ kg، مایع نگهدارنده دکستروزدار نیز اضافه گردد.</div>`;
+            html += `<div class="alert alert-green">✅ این محاسبات بر اساس گایدلاین ABA 2023 است و باید با قضاوت بالینی تطبیق داده شود.</div>`;
+            document.getElementById('resultBox').innerHTML = html;
+            document.getElementById('resultBox').classList.remove('hidden');
+        }
+
+        // ========== Tab Switching ==========
+        function switchTab(activeTab, activeForm) {
+            document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+            document.getElementById(activeTab).classList.add('active');
+            document.getElementById('electiveForm').classList.add('hidden');
+            document.getElementById('emergencyForm').classList.add('hidden');
+            document.getElementById('burnForm').classList.add('hidden');
+            document.getElementById(activeForm).classList.remove('hidden');
+            document.getElementById('resultBox').classList.add('hidden');
+        }
+        document.getElementById('tabElective').addEventListener('click', () => switchTab('tabElective', 'electiveForm'));
+        document.getElementById('tabEmergency').addEventListener('click', () => switchTab('tabEmergency', 'emergencyForm'));
+        document.getElementById('tabBurn').addEventListener('click', () => switchTab('tabBurn', 'burnForm'));
+
+        // Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>
